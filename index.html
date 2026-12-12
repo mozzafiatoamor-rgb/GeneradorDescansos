@@ -180,6 +180,8 @@ h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:-.01em}
 .setrow.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px}.setrow.toggle .tx b{font-size:13.5px}.setrow.toggle .tx small{display:block;color:#7c7468;font-size:11px;margin-top:2px}.swt{position:relative;display:inline-block;width:44px;height:26px;flex:none}.swt input{opacity:0;width:0;height:0;position:absolute}.swt span{position:absolute;inset:0;background:#D8D3C8;border-radius:99px;transition:.2s}.swt span:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:var(--card);border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}.swt input:checked+span{background:#7A1E3B}.swt input:checked+span:before{transform:translateX(18px)}
 .cell.closed .tag{color:#8A857A;font-weight:700}
 .cell.pre .tag,.cell.post .tag{color:#A9A399;font-weight:600;font-style:italic}
+.cell.salud{background:#E4F1EE;color:#1E7D74}.cell.salud .tag{color:#1E7D74;font-weight:800}
+.saludrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #F1ECE1}.saludnm{font-weight:700;font-size:13.5px;flex:1 1 120px}.saludap{display:flex;align-items:center;gap:6px;font-size:12px;color:#7A6040}.saludapi{width:94px;padding:6px 8px}.saludadd{margin-top:10px}.mini.danger{color:#C0344B}
 
 /* ===== Day view ===== */
 .dayhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
@@ -211,6 +213,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:-.01em}
 .statetag.medio{background:#D4E2EF;color:#2C5278}
 .statetag.closed{background:#E4E1DA;color:var(--muted)}
 .statetag.pre,.statetag.post{background:#EDEBE5;color:var(--muted);font-style:italic}
+.statetag.salud{background:#D7ECE7;color:#1E6B62;font-weight:700}
 .closetoggle{margin-left:auto;font-family:var(--disp);font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink)}
 .closetoggle:active{background:var(--surface-2)}
 .closetoggle.on{background:var(--muted);border-color:var(--muted);color:#fff}
@@ -467,6 +470,7 @@ input,select,textarea{color:var(--ink)}
 .netbox{background:linear-gradient(180deg,var(--carbon),var(--jet-2))!important;border:1px solid var(--line)!important;color:var(--ink)}
 .netbox *{color:var(--ink)}
 .closedbanner,.daypick button.closedday,.cell.closed,.ncell.closed,.cell.pre,.cell.post{background:var(--surface-2)!important;color:var(--muted)!important;border-color:var(--line-2)!important}
+.cell.salud{background:rgba(44,230,217,.12)!important;color:#7FEFE6!important;border-color:rgba(44,230,217,.33)!important}.cell.salud .tag{color:#7FEFE6!important}
 .warnbar.ok,.bakstatus.ok,.netbox.ok{background:rgba(44,230,217,.12)!important;color:#7FEFE6!important;border:1px solid rgba(44,230,217,.35)!important}
 .warnbar.bad,.warnitem,.daywarns,.warnmini,.mini.warn,.btn.danger,.bakstatus.bad,.chkwarn{background:rgba(232,80,91,.12)!important;color:#F2A6AC!important;border:1px solid rgba(232,80,91,.38)!important}
 .bakstatus.warn,.draghint{background:rgba(231,169,58,.13)!important;color:#E7C07A!important;border:1px solid rgba(231,169,58,.35)!important}
@@ -1214,7 +1218,9 @@ function isClosed(mon,dayIdx){return !!closedDays[iso(addDays(mon,dayIdx))];}
 function toggleClosed(mon,dayIdx){var d=iso(addDays(mon,dayIdx));if(closedDays[d])delete closedDays[d];else closedDays[d]=true;save();}
 function startedBy(empId,mon,dayIdx){var e=byId(empId);if(!e||!e.startDate)return true;return iso(addDays(mon,dayIdx))>=e.startDate;} // ¿ya entró ese día? (alta por día)
 function leftBy(empId,mon,dayIdx){var e=byId(empId);if(!e||!e.endDate)return false;return iso(addDays(mon,dayIdx))>e.endDate;} // ¿ya se fue? (baja por día; endDate = último día que trabaja)
-function effStatus(empId,mon,dayIdx){if(isClosed(mon,dayIdx))return {st:'closed'};if(!startedBy(empId,mon,dayIdx))return {st:'pre'};if(leftBy(empId,mon,dayIdx))return {st:'post'};return getStatus(empId,mon,dayIdx);}
+function saludTip(empId,mon){var k=weekKey(mon);return (tips[k]&&tips[k].salud&&tips[k].salud[empId])||null;} // ausente por salud: NO cuenta en nómina, pero SÍ en propina
+function normalWeekHours(emp){return Math.max(0,7-restDaysFor(emp))*8;} // semana normal completa (días laborales × 8h), como si hubiera trabajado
+function effStatus(empId,mon,dayIdx){if(isClosed(mon,dayIdx))return {st:'closed'};if(!startedBy(empId,mon,dayIdx))return {st:'pre'};if(leftBy(empId,mon,dayIdx))return {st:'post'};if(saludTip(empId,mon))return {st:'salud'};return getStatus(empId,mon,dayIdx);}
 
 /* ---------- generator ---------- */
 function restDaysFor(emp){return emp.restDays||cfg.defRest||1;}
@@ -1315,8 +1321,8 @@ function weekWarnCount(mon){var t=validateWeek(mon).length;for(var d=0;d<7;d++)t
 /* ---------- rendering ---------- */
 function el(html){var t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild;}
 function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function tagLabel(st){return st==='rest'?'Descanso':st==='cortado'?'Cortado':st==='medio'?'Medio turno':st==='closed'?'Cerrado':st==='pre'?'Aún no ingresa':st==='post'?'Ya no labora':'Trabaja';}
-function shortLabel(st){return st==='rest'?'D':st==='cortado'?'C':st==='medio'?'½':st==='closed'?'⊘':st==='pre'?'–':st==='post'?'–':'·';}
+function tagLabel(st){return st==='rest'?'Descanso':st==='cortado'?'Cortado':st==='medio'?'Medio turno':st==='closed'?'Cerrado':st==='pre'?'Aún no ingresa':st==='post'?'Ya no labora':st==='salud'?'Solo propina':'Trabaja';}
+function shortLabel(st){return st==='rest'?'D':st==='cortado'?'C':st==='medio'?'½':st==='closed'?'⊘':st==='pre'?'–':st==='post'?'–':st==='salud'?'P':'·';}
 
 function groupedEmployees(shift){
   var out=[];
@@ -1383,6 +1389,7 @@ function cellInTurnoArea(e,day,turno,area){var o=effStatus(e.id,state.week,day);
   if(o.st==='closed')return {st:'closed'};
   if(o.st==='pre')return {st:'pre'};
   if(o.st==='post')return {st:'post'};
+  if(o.st==='salud')return {st:'salud'};
   var home=(e.shift===turno&&e.area===area);
   if(o.st==='rest')return {st:'rest',cover:home?o.cover:undefined};
   var du=effDuty(e,day),att=attendMark(e.id,day);
@@ -1662,6 +1669,7 @@ function openCellSheet(empId,dayIdx){
   if(isClosed(state.week,dayIdx)){toast('Día cerrado · reábrelo para editar');return;}
   if(!startedBy(empId,state.week,dayIdx)){toast('Aún no ingresa'+(emp.startDate?(' · alta el '+emp.startDate):''));return;}
   if(leftBy(empId,state.week,dayIdx)){toast('Ya no labora'+(emp.endDate?(' · baja el '+emp.endDate):''));return;}
+  if(saludTip(empId,state.week)){toast('Ausente que cuenta en propina · edítalo en la pestaña Propinas');return;}
   var date=addDays(state.week,dayIdx);
   var cur=getStatus(empId,state.week,dayIdx);
   var curSlot=cur.xtSlot&&XSLOTS[cur.xtSlot]?cur.xtSlot:(cur.xtT?(cur.xtT==='AM'?'08-12':'20-24'):(emp.shift==='AM'?'20-24':'08-12'));
@@ -3323,9 +3331,14 @@ function setTipMark(k,eid,d,mk){if(!tips[k])tips[k]={};if(!tips[k].marks)tips[k]
 function setTipMenos(k,eid,hrs){if(!tips[k])tips[k]={};if(!tips[k].menos)tips[k].menos={};tips[k].menos[eid]=(tips[k].menos[eid]||0)+hrs;}
 function tipCurMark(k,eid,d){return (tips[k]&&tips[k].marks&&tips[k].marks[eid]&&tips[k].marks[eid][d])||null;}
 function tipMenos(emp,mon){var k=weekKey(mon);if(tips[k]&&tips[k].marks){return (tips[k].menos&&tips[k].menos[emp.id])||0;}var pe=payEntry(emp.id,mon);return (pe&&pe.menosHrs)||0;}
-function tipHours(emp,mon){var h=0;for(var d=0;d<7;d++){var st=effStatus(emp.id,mon,d),base=hoursOfObj(st),mk=tipMark(emp.id,mon,d);if(mk==='falta'||mk==='faltaInj')base=0;h+=base;}
+function tipHours(emp,mon){
+  if(saludTip(emp.id,mon)){var sh=saludTip(emp.id,mon);return (sh.hrs!=null&&sh.hrs!=='')?Math.max(0,+sh.hrs):normalWeekHours(emp);} // ausente: cuenta como semana normal (u horas fijadas a mano), sin multas ni menos
+  var h=0;for(var d=0;d<7;d++){var st=effStatus(emp.id,mon,d),base=hoursOfObj(st),mk=tipMark(emp.id,mon,d);if(mk==='falta'||mk==='faltaInj')base=0;h+=base;}
   h+=extraHoursOf(emp,mon); // extras totales (del calendario o del campo de nómina), igual que en nómina
   return Math.max(0,h-tipMenos(emp,mon));}
+function setSaludTip(mon,empId,on){var k=weekKey(mon);if(!tips[k])tips[k]={};if(on){if(!tips[k].salud)tips[k].salud={};if(!tips[k].salud[empId])tips[k].salud[empId]={aporte:0};}else if(tips[k].salud){delete tips[k].salud[empId];if(!Object.keys(tips[k].salud).length)delete tips[k].salud;}save();}
+function setSaludAporte(mon,empId,amt){var k=weekKey(mon);if(tips[k]&&tips[k].salud&&tips[k].salud[empId]){tips[k].salud[empId].aporte=Math.max(0,amt||0);save();}}
+function setSaludHrs(mon,empId,hrs){var k=weekKey(mon);if(tips[k]&&tips[k].salud&&tips[k].salud[empId]){if(hrs===''||hrs==null)delete tips[k].salud[empId].hrs;else tips[k].salud[empId].hrs=Math.max(0,+hrs);save();}}
 function tipFine(emp,mon){var f=0;for(var d=0;d<7;d++){var mk=tipMark(emp.id,mon,d);if(mk==='retardo')f+=tipRetFine();else if(mk==='faltaInj')f+=tipFiFine();}return f;}
 function tipFineDetail(emp,mon){var r=0,fi=0;for(var d=0;d<7;d++){var mk=tipMark(emp.id,mon,d);if(mk==='retardo')r++;else if(mk==='faltaInj')fi++;}return {ret:r,fi:fi,total:r*tipRetFine()+fi*tipFiFine()};}
 function tipPot(mon){var k=weekKey(mon),t=tips[k];if(!t)return 0;
@@ -3383,8 +3396,8 @@ function computeTips(mon){
   var k=weekKey(mon);
   if(tips[k]&&tips[k].closed&&tips[k].snap){
     var sp=tips[k].snap;
-    var list=(sp.rows||[]).map(function(s){var e=byId(s.id)||{id:s.id,name:s.name,mgr:false};return {emp:e,h:s.h,base:s.base,finesIn:s.finesIn,fine:s.fine,net:s.net,netExact:s.net};});
-    return {k:k,pot:sp.pot,Htot:sp.Htot,list:list,distributed:sp.distributed,remainder:sp.remainder,closed:true};
+    var list=(sp.rows||[]).map(function(s){var e=byId(s.id)||{id:s.id,name:s.name,mgr:false};return {emp:e,h:s.h,base:s.base,finesIn:s.finesIn,fine:s.fine,net:s.net,netExact:s.net,salud:!!s.salud,aporte:s.aporte||0,payout:(s.net||0)+(s.aporte||0)};});
+    return {k:k,pot:sp.pot,Htot:sp.Htot,list:list,distributed:sp.distributed,remainder:sp.remainder,aportes:sp.aportes||0,closed:true};
   }
   var pot=tipPot(mon);
   var list=roster(mon).map(function(e){return {emp:e,h:tipHours(e,mon),fine:tipFine(e,mon)};}).filter(function(r){return r.h>0||r.fine>0;});
@@ -3398,12 +3411,14 @@ function computeTips(mon){
     list.forEach(function(i){if(i===j)return;i.finesIn+=j.fine*(i.h/denom);});
   });
   list.forEach(function(r){r.netExact=r.base-r.fine+r.finesIn;r.net=Math.floor(Math.max(0,r.netExact));});
+  list.forEach(function(r){var s=saludTip(r.emp.id,mon);r.salud=!!s;r.aporte=s?Math.max(0,s.aporte||0):0;r.payout=r.net+r.aporte;}); // aporte de la empresa: extra aparte, no sale de la bolsa
   var distributed=list.reduce(function(a,r){return a+r.net;},0);
-  return {k:k,pot:pot,Htot:Htot,list:list,distributed:distributed,remainder:Math.max(0,pot-distributed)};
+  var aportes=list.reduce(function(a,r){return a+r.aporte;},0);
+  return {k:k,pot:pot,Htot:Htot,list:list,distributed:distributed,remainder:Math.max(0,pot-distributed),aportes:aportes};
 }
 function tipWeekClosed(mon){var k=weekKey(mon);return !!(tips[k]&&tips[k].closed);}
 function closeTipWeek(mon){var k=weekKey(mon);var R=computeTips(mon);if(!tips[k])tips[k]={};
-  tips[k].snap={pot:R.pot,Htot:R.Htot,distributed:R.distributed,remainder:R.remainder,rows:R.list.map(function(r){return {id:r.emp.id,name:r.emp.name,h:r.h,base:r.base,finesIn:r.finesIn,fine:r.fine,net:r.net};})};
+  tips[k].snap={pot:R.pot,Htot:R.Htot,distributed:R.distributed,remainder:R.remainder,aportes:R.aportes||0,rows:R.list.map(function(r){return {id:r.emp.id,name:r.emp.name,h:r.h,base:r.base,finesIn:r.finesIn,fine:r.fine,net:r.net,salud:!!r.salud,aporte:r.aporte||0};})};
   tips[k].closed=true;tips[k].closedAt=new Date().toISOString();save();}
 function reopenTipWeek(mon){var k=weekKey(mon);if(tips[k]){tips[k].closed=false;delete tips[k].snap;save();}}
 function shareText(txt,title){
@@ -3522,6 +3537,24 @@ function renderPropinas(){
     pane.appendChild(el('<div class="hint" style="margin:0 0 8px">Reparto por horas trabajadas. Las multas se descuentan al multado y se reparten entre los demás. El pago se hace el <b>lunes</b>.</div>'));
     var rClosed=tipWeekClosed(state.week);
     if(rClosed)pane.appendChild(el('<div class="chkwarn" style="background:#E4F1EE;border-color:#BFDED6;color:#1E6B62">🔒 Semana cerrada — el reparto quedó congelado'+((tips[weekKey(state.week)]&&tips[weekKey(state.week)].closedAt)?(' el '+niceDate(tips[weekKey(state.week)].closedAt.slice(0,10))):'')+'.</div>'));
+    // Ausentes que cuentan en propina (no cuentan en nómina)
+    (function(){
+      var kk=weekKey(state.week),sObj=(tips[kk]&&tips[kk].salud)||{},flagged=Object.keys(sObj);
+      var card=el('<div class="respcard" style="margin-bottom:12px"><div class="rch">Ausentes que cuentan en propina</div><div class="hint" style="margin-bottom:8px">No cuentan en nómina, pero reciben su parte de la bolsa como si hubieran trabajado su semana normal. Opcional: un aporte de la empresa (extra, aparte de la bolsa).</div></div>');
+      flagged.forEach(function(id){var e=byId(id);if(!e)return;
+        var eh=(sObj[id].hrs!=null&&sObj[id].hrs!=='')?sObj[id].hrs:normalWeekHours(e);
+        card.appendChild(el('<div class="saludrow"><div class="saludnm">'+esc(e.name)+'</div><div class="saludap"><span>Horas</span><input class="field saludapi" type="number" inputmode="decimal" min="0" value="'+eh+'" data-hr="'+id+'"></div><div class="saludap"><span>Aporte empresa $</span><input class="field saludapi" type="number" inputmode="decimal" min="0" value="'+(sObj[id].aporte||0)+'" data-ap="'+id+'"></div>'+(rClosed?'':'<button class="mini danger" data-rmsalud="'+id+'">Quitar</button>')+'</div>'));
+      });
+      if(!rClosed){
+        var cand=roster(state.week).filter(function(e){return !sObj[e.id];});
+        if(cand.length)card.appendChild(el('<div class="saludadd"><select class="field" id="saludSel"><option value="">+ Marcar empleado ausente…</option>'+cand.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+'</option>';}).join('')+'</select></div>'));
+      }
+      pane.appendChild(card);
+      card.querySelectorAll('[data-ap]').forEach(function(inp){inp.addEventListener('change',function(){setSaludAporte(state.week,inp.getAttribute('data-ap'),parseFloat(inp.value)||0);renderPropinas();});});
+      card.querySelectorAll('[data-hr]').forEach(function(inp){inp.addEventListener('change',function(){setSaludHrs(state.week,inp.getAttribute('data-hr'),inp.value===''?'':parseFloat(inp.value)||0);renderPropinas();});});
+      card.querySelectorAll('[data-rmsalud]').forEach(function(b){b.addEventListener('click',function(){setSaludTip(state.week,b.getAttribute('data-rmsalud'),false);toast('Quitado');renderPropinas();});});
+      var sel=card.querySelector('#saludSel');if(sel)sel.addEventListener('change',function(){if(!sel.value)return;setSaludTip(state.week,sel.value,true);toast('Marcado: cuenta en propina, no en nómina');renderPropinas();});
+    })();
     var R=computeTips(state.week);
     if(!R.list.length){pane.appendChild(el('<div class="empty">Nadie con horas registradas esta semana.</div>'));}
     else{
@@ -3530,10 +3563,11 @@ function renderPropinas(){
         var fd=tipFineDetail(r.emp,state.week),ft=[];
         if(fd.ret)ft.push(fd.ret+' retardo'+(fd.ret>1?'s':'')+' (−'+fmtMoney(fd.ret*50)+')');
         if(fd.fi)ft.push(fd.fi+' injust. (−'+fmtMoney(fd.fi*100)+')');
-        box.appendChild(el('<div class="tipcard"><div class="tct"><div class="nm">'+esc(r.emp.name)+'</div><div class="net">'+fmtMoney(r.net)+'</div></div>'+
+        box.appendChild(el('<div class="tipcard"><div class="tct"><div class="nm">'+esc(r.emp.name)+(r.salud?' <span class="shtag chg">ausente · solo propina</span>':'')+'</div><div class="net">'+fmtMoney(r.payout!=null?r.payout:r.net)+'</div></div>'+
           '<div class="tsub">'+r.h+' h · base '+fmtMoney(r.base)+
           (r.finesIn>0.001?(' · +'+fmtMoney(r.finesIn)+' de multas'):'')+
-          (r.fine>0?(' · <span style="color:#C0344B">−'+fmtMoney(r.fine)+' su multa</span>'):'')+'</div>'+
+          (r.fine>0?(' · <span style="color:#C0344B">−'+fmtMoney(r.fine)+' su multa</span>'):'')+
+          (r.aporte>0?(' · <span style="color:#1E7D74">+'+fmtMoney(r.aporte)+' aporte empresa</span>'):'')+'</div>'+
           (ft.length?'<div class="tsub2">'+ft.join(' · ')+'</div>':'')+
           '<div class="tbtns"><button class="mini" data-tip="'+r.emp.id+'">📸 Comprobante</button></div></div>'));
       });
@@ -3569,7 +3603,9 @@ function renderPropinas(){
         '<div class="tsr"><span>Bote de propina</span><b>'+fmtMoney(R.pot)+'</b></div>'+
         '<div class="tsr"><span>Horas totales</span><b>'+R.Htot+' h</b></div>'+
         '<div class="tsr"><span>Repartido</span><b>'+fmtMoney(R.distributed)+'</b></div>'+
-        '<div class="tsr"><span>Sobrante (redondeo)</span><b>'+fmtMoney(R.remainder)+'</b></div></div>'));
+        '<div class="tsr"><span>Sobrante (redondeo)</span><b>'+fmtMoney(R.remainder)+'</b></div>'+
+        (R.aportes>0?('<div class="tsr"><span>Aporte de la empresa (ausentes)</span><b>+'+fmtMoney(R.aportes)+'</b></div>'+
+        '<div class="tsr" style="border-top:1.5px solid var(--line-2);margin-top:4px;padding-top:6px"><span>Total pagado</span><b>'+fmtMoney(R.distributed+R.aportes)+'</b></div>'):'')+'</div>'));
       var acts=el('<div class="tipacts"><button class="btn primary" id="tipImg">📸 Resumen del reparto</button><button class="btn ghost" id="tipResp">📸 Responsables de recaudación</button>'+
         (rClosed?'<button class="btn ghost" id="tipReopen">🔓 Reabrir semana</button>':'<button class="btn ghost" id="tipClose">🔒 Cerrar semana (congelar reparto)</button>')+'</div>');
       pane.appendChild(acts);
@@ -3586,11 +3622,12 @@ function drawTipImage(empId,cb){
   var R=computeTips(state.week),row=null;R.list.forEach(function(r){if(r.emp.id===empId)row=r;});
   if(!row){toast('Sin datos');return;}
   var fd=tipFineDetail(e,state.week);
-  var rows=[['Empleado',e.name],['Semana',fmtRange(state.week)],['Horas trabajadas',row.h+' h'],['Propina por horas',fmtMoney(row.base)]];
+  var rows=[['Empleado',e.name],['Semana',fmtRange(state.week)],[row.salud?'Horas consideradas':'Horas trabajadas',row.h+' h'],['Propina por horas',fmtMoney(row.base)]];
   if(row.finesIn>0.001)rows.push(['+ Reparto de multas',fmtMoney(row.finesIn)]);
   if(fd.ret)rows.push(['− Retardos ('+fd.ret+' × $50)','-'+fmtMoney(fd.ret*50)]);
   if(fd.fi)rows.push(['− Faltas injustificadas ('+fd.fi+' × $100)','-'+fmtMoney(fd.fi*100)]);
-  drawReceiptCard({title:'Comprobante de propina',rows:rows,bigLabel:'Propina de la semana',bigVal:fmtMoney(row.net),stamp:'PROPINA',stampColor:'#1E7D74'},cb);
+  if(row.aporte>0)rows.push(['+ Aporte de la empresa',fmtMoney(row.aporte)]);
+  drawReceiptCard({title:'Comprobante de propina',rows:rows,bigLabel:'Propina de la semana',bigVal:fmtMoney(row.payout!=null?row.payout:row.net),stamp:'PROPINA',stampColor:'#1E7D74'},cb);
 }
 function drawReceiptCard(o,cb){
   var scale=4,W=900,pad=44,rowH=50,headH=150,bigH=90;
