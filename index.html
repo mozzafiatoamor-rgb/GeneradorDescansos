@@ -1384,7 +1384,7 @@ function cellInTurnoArea(e,day,turno,area){var o=effStatus(e.id,state.week,day);
   if(o.st==='pre')return {st:'pre'};
   if(o.st==='post')return {st:'post'};
   var home=(e.shift===turno&&e.area===area);
-  if(o.st==='rest')return home?{st:'rest',cover:o.cover}:{st:'off'};
+  if(o.st==='rest')return {st:'rest',cover:home?o.cover:undefined};
   var du=effDuty(e,day),att=attendMark(e.id,day);
   if(du.st==='custom'&&du.turno===turno&&du.area===area)return {st:'custom',custom:du.custom,task:du.task,xt:du.xt,att:att};
   if(du.st==='work'&&du.turno===turno&&du.area===area)return {st:'work',task:du.task,xt:du.xt,att:att};
