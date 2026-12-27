@@ -156,7 +156,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:-.01em}
 .trow2{display:flex;gap:8px}.hcol{flex:1;background:var(--card);border:1px solid var(--line-2);border-radius:12px;padding:8px;text-align:center}.hcol .scl{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px}.hcol .minnum{width:100%;text-align:center}.hcol .scamt{font-size:11px;font-weight:700;color:#9A331C;margin-top:4px;min-height:14px}.hcol .scamt.pos{color:var(--accent)}.miniimg{border:0;background:var(--surface);border-radius:8px;font-size:15px;padding:2px 7px;margin-left:6px;vertical-align:middle;cursor:pointer}
 .attgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.atc{border-radius:9px;padding:6px 2px;text-align:center;cursor:pointer;background:#EAF3EF;color:var(--accent);user-select:none}.atc.off{background:#F1EEE7;color:#a89f8d;cursor:default}.atc .atwd{font-size:10px;font-weight:700;opacity:.85}.atc .atn{font-size:13px;font-weight:800;line-height:1.1}.atc .atm{font-size:9.5px;font-weight:800;margin-top:1px}
 .attbadge{display:inline-block;font-size:8.5px;font-weight:800;padding:1px 4px;border-radius:99px;margin-top:2px;line-height:1.3;white-space:nowrap}.attbadge.f{background:#FDE7E9;color:#C0344B}.attbadge.fi{background:#F8D9DE;color:#9A1F38}.attbadge.r{background:#FBEBD2;color:#8A5A12}.cell.faltacell{outline:2px solid #EF4E5B;outline-offset:-2px}
-.loanbox.done{background:#EFF6F2;border:1px solid #CDE7DE}
+.loanbox.done{background:rgba(44,230,217,.1);border:1px solid rgba(44,230,217,.32)}
 .loanbox .lsub{font-size:11px;font-weight:700;color:var(--muted);margin:6px 0 3px}
 .tippot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}.tippot label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}.potrow{display:flex;align-items:center;gap:6px}.potrow .cur{font-size:22px;font-weight:800;color:var(--accent)}.potrow input{flex:1;border:1px solid var(--line-2);border-radius:10px;padding:10px;font-size:20px;font-weight:800;color:var(--ink)}.tiplist{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.tipcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.tipcard .tct{display:flex;justify-content:space-between;align-items:baseline}.tipcard .nm{font-weight:800;color:var(--ink);font-size:15px}.tipcard .net{font-weight:800;color:var(--accent);font-size:18px}.tipcard .tsub{font-size:12px;color:var(--muted);margin-top:3px}.tipcard .tsub2{font-size:11.5px;color:#9A331C;margin-top:2px}.tipcard .tbtns{margin-top:8px}.tipsum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px}.tipsum .tsr{display:flex;justify-content:space-between;padding:3px 0;font-size:14px;color:var(--muted)}.tipsum .tsr b{color:var(--ink)}.tipacts{margin-bottom:20px}
 #sedeBar{display:flex;gap:6px;margin-top:10px}.sedebtn{flex:1;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f3ede0;border-radius:10px;padding:8px 6px;font-size:13px;font-weight:700;cursor:pointer}.sedebtn.on{background:var(--card);color:var(--jet);border-color:#fff}
@@ -181,6 +181,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:-.01em}
 .cell.closed .tag{color:#8A857A;font-weight:700}
 .cell.pre .tag,.cell.post .tag{color:#A9A399;font-weight:600;font-style:italic}
 .cell.salud{background:#E4F1EE;color:#1E7D74}.cell.salud .tag{color:#1E7D74;font-weight:800}
+.cell.vac{background:#EFE7F6;color:#6D4C93}.cell.vac .tag{color:#6D4C93;font-weight:800}
 .saludrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #F1ECE1}.saludnm{font-weight:700;font-size:13.5px;flex:1 1 120px}.saludap{display:flex;align-items:center;gap:6px;font-size:12px;color:#7A6040}.saludapi{width:94px;padding:6px 8px}.saludadd{margin-top:10px}.mini.danger{color:#C0344B}
 
 /* ===== Day view ===== */
@@ -214,6 +215,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:-.01em}
 .statetag.closed{background:#E4E1DA;color:var(--muted)}
 .statetag.pre,.statetag.post{background:#EDEBE5;color:var(--muted);font-style:italic}
 .statetag.salud{background:#D7ECE7;color:#1E6B62;font-weight:700}
+.statetag.vac{background:rgba(190,130,230,.18);color:#D7A6EE;font-weight:700}
 .closetoggle{margin-left:auto;font-family:var(--disp);font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink)}
 .closetoggle:active{background:var(--surface-2)}
 .closetoggle.on{background:var(--muted);border-color:var(--muted);color:#fff}
@@ -471,6 +473,7 @@ input,select,textarea{color:var(--ink)}
 .netbox *{color:var(--ink)}
 .closedbanner,.daypick button.closedday,.cell.closed,.ncell.closed,.cell.pre,.cell.post{background:var(--surface-2)!important;color:var(--muted)!important;border-color:var(--line-2)!important}
 .cell.salud{background:rgba(44,230,217,.12)!important;color:#7FEFE6!important;border-color:rgba(44,230,217,.33)!important}.cell.salud .tag{color:#7FEFE6!important}
+.cell.vac{background:rgba(190,130,230,.16)!important;color:#D7A6EE!important;border-color:rgba(190,130,230,.34)!important}.cell.vac .tag{color:#D7A6EE!important}
 .warnbar.ok,.bakstatus.ok,.netbox.ok{background:rgba(44,230,217,.12)!important;color:#7FEFE6!important;border:1px solid rgba(44,230,217,.35)!important}
 .warnbar.bad,.warnitem,.daywarns,.warnmini,.mini.warn,.btn.danger,.bakstatus.bad,.chkwarn{background:rgba(232,80,91,.12)!important;color:#F2A6AC!important;border:1px solid rgba(232,80,91,.38)!important}
 .bakstatus.warn,.draghint{background:rgba(231,169,58,.13)!important;color:#E7C07A!important;border:1px solid rgba(231,169,58,.35)!important}
@@ -1321,8 +1324,8 @@ function weekWarnCount(mon){var t=validateWeek(mon).length;for(var d=0;d<7;d++)t
 /* ---------- rendering ---------- */
 function el(html){var t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild;}
 function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function tagLabel(st){return st==='rest'?'Descanso':st==='cortado'?'Cortado':st==='medio'?'Medio turno':st==='closed'?'Cerrado':st==='pre'?'Aún no ingresa':st==='post'?'Ya no labora':st==='salud'?'Solo propina':'Trabaja';}
-function shortLabel(st){return st==='rest'?'D':st==='cortado'?'C':st==='medio'?'½':st==='closed'?'⊘':st==='pre'?'–':st==='post'?'–':st==='salud'?'P':'·';}
+function tagLabel(st){return st==='rest'?'Descanso':st==='cortado'?'Cortado':st==='medio'?'Medio turno':st==='closed'?'Cerrado':st==='pre'?'Aún no ingresa':st==='post'?'Ya no labora':st==='salud'?'Solo propina':st==='vac'?'Vacaciones':'Trabaja';}
+function shortLabel(st){return st==='rest'?'D':st==='cortado'?'C':st==='medio'?'½':st==='closed'?'⊘':st==='pre'?'–':st==='post'?'–':st==='salud'?'P':st==='vac'?'V':'·';}
 
 function groupedEmployees(shift){
   var out=[];
@@ -1391,6 +1394,7 @@ function cellInTurnoArea(e,day,turno,area){var o=effStatus(e.id,state.week,day);
   if(o.st==='post')return {st:'post'};
   if(o.st==='salud')return {st:'salud'};
   var home=(e.shift===turno&&e.area===area);
+  if(o.st==='vac')return home?{st:'vac'}:{st:'off'};
   if(o.st==='rest')return {st:'rest',cover:home?o.cover:undefined};
   var du=effDuty(e,day),att=attendMark(e.id,day);
   if(du.st==='custom'&&du.turno===turno&&du.area===area)return {st:'custom',custom:du.custom,task:du.task,xt:du.xt,att:att};
@@ -1690,6 +1694,7 @@ function openCellSheet(empId,dayIdx){
         '<button data-st="medio" class="'+(cur.st==='medio'?'on':'')+'"><span class="em">½</span>Medio 4h</button>'+
         '<button data-st="custom" class="'+(cur.custom?'on':'')+'"><span class="em">🕐</span>Horario</button>'+
         '<button data-st="rest" class="'+(cur.st==='rest'?'on':'')+'"><span class="em">⏾</span>Descanso</button>'+
+        '<button data-st="vac" class="'+(cur.st==='vac'?'on':'')+'"><span class="em">🏖️</span>Vacaciones</button>'+
       '</div></div>'+
       '<div class="fgroup" id="customGroup" style="'+(cur.custom?'':'display:none')+'"><label>Horario exacto de este día</label><div class="trow2">'+
         '<div class="hcol"><div class="scl">Entrada</div><input class="field" id="cStart" type="time" step="900" value="'+((cur.custom&&cur.custom.s)||'08:00')+'"></div>'+
@@ -2089,12 +2094,12 @@ function payAt(emp,mon){
 function payType(emp,mon){return payAt(emp,mon||state.week).type||'diario';}
 function payRate(emp,mon){return payAt(emp,mon||state.week).rate||0;}
 function valorDia(emp,mon){var p=payAt(emp,mon||state.week),t=p.type,r=p.rate||0;return t==='diario'?r:t==='semanal'?r/6:8*r;}
-function unitOfObj(o){if(!o)return 0;if(o.custom)return customMin(o).dur/60/8;if(o.st==='work'||o.st==='cortado')return 1;if(o.st==='medio'){var u=(o.am?0.5:0)+(o.pm?0.5:0);return u||0.5;}return 0;}
+function unitOfObj(o){if(!o)return 0;if(o.custom)return customMin(o).dur/60/8;if(o.st==='work'||o.st==='cortado'||o.st==='vac')return 1;if(o.st==='medio'){var u=(o.am?0.5:0)+(o.pm?0.5:0);return u||0.5;}return 0;}
 function hm2min(s){if(!s)return 0;var p=(''+s).split(':');return (+p[0])*60+(+(p[1]||0));}
 function min2hm(m){var h=Math.floor(m/60),mm=m%60;var ap=h<12?'a.m.':(h<24?'p.m.':'a.m.');var h12=h%12;if(h12===0)h12=12;return h12+(mm?(':'+(mm<10?'0':'')+mm):':00')+' '+ap;}
 function customMin(o){if(!o||!o.custom)return {s:0,e:0,dur:0};var s=hm2min(o.custom.s),e=hm2min(o.custom.e);var dur=((e-s)+1440)%1440;return {s:s,e:e,dur:dur};}
 function customLabel(o,short){if(!o||!o.custom)return '';var cm=customMin(o);function sh(m){var h=Math.floor(m/60),mm=m%60;return h+(mm?(':'+(mm<10?'0':'')+mm):'');}return sh(cm.s)+'–'+sh(cm.s+cm.dur);}
-function hoursOfObj(o){if(!o)return 0;if(o.custom)return customMin(o).dur/60;if(o.st==='work'||o.st==='cortado')return 8;if(o.st==='medio'){var h=(o.am?4:0)+(o.pm?4:0);return h||4;}return 0;}
+function hoursOfObj(o){if(!o)return 0;if(o.custom)return customMin(o).dur/60;if(o.st==='work'||o.st==='cortado'||o.st==='vac')return 8;if(o.st==='medio'){var h=(o.am?4:0)+(o.pm?4:0);return h||4;}return 0;}
 function workedDays(empId,mon){var n=0;for(var d=0;d<7;d++)n+=unitOfObj(effStatus(empId,mon,d));return n;}
 function workedHours(empId,mon){var h=0;for(var d=0;d<7;d++)h+=hoursOfObj(effStatus(empId,mon,d));return h;}
 function payEntry(empId,mon){var w=payroll[weekKey(mon)];return (w&&w[empId])||null;}
@@ -2320,7 +2325,7 @@ function openPayrollSheet(empId){
     for(var d=0;d<7;d++){
       var date=addDays(state.week,d),s=effStatus(empId,state.week,d).st;
       if(!dayMarkable(d)){
-        var lbl=s==='closed'?'Cerr.':s==='rest'?'Desc.':'—';
+        var lbl=s==='closed'?'Cerr.':s==='rest'?'Desc.':s==='vac'?'Vacac.':'—';
         cells+='<div class="atc off"><div class="atwd">'+WD[d]+'</div><div class="atn">'+date.getDate()+'</div><div class="atm">'+lbl+'</div></div>';
       }else{
         var mk=(entry.days&&entry.days[d])||'ok',M=MARK[mk];
@@ -2346,7 +2351,7 @@ function openPayrollSheet(empId){
       loanHtml=LOANS.map(function(l){
         var sb=loanSaldoOne(emp,l,state.week);
         if(sb<=0){
-          return '<div class="loanbox done"><div class="lrow"><span>'+esc(l.motivo||'Préstamo')+'</span><b style="color:#1E7D74">Liquidado ✓</b></div>'+
+          return '<div class="loanbox done"><div class="lrow"><span>'+esc(l.motivo||'Préstamo')+'</span><b style="color:#7FEFE6">Liquidado ✓</b></div>'+
             '<div class="lrow"><span>Total</span><b>'+fmtMoney(l.monto||0)+'</b></div>'+
             '<div class="loanhist"><div class="lhh">Abonos</div>'+loanPaymentsHtml(emp,l)+'</div>'+
             '<div class="lbtns"><button class="mini" data-loanrcpt="'+l.id+'">📸 Recibo</button><button class="mini warn" data-rmloan="'+l.id+'">Quitar</button></div></div>';
@@ -3333,7 +3338,7 @@ function tipCurMark(k,eid,d){return (tips[k]&&tips[k].marks&&tips[k].marks[eid]&
 function tipMenos(emp,mon){var k=weekKey(mon);if(tips[k]&&tips[k].marks){return (tips[k].menos&&tips[k].menos[emp.id])||0;}var pe=payEntry(emp.id,mon);return (pe&&pe.menosHrs)||0;}
 function tipHours(emp,mon){
   if(saludTip(emp.id,mon)){var sh=saludTip(emp.id,mon);return (sh.hrs!=null&&sh.hrs!=='')?Math.max(0,+sh.hrs):normalWeekHours(emp);} // ausente: cuenta como semana normal (u horas fijadas a mano), sin multas ni menos
-  var h=0;for(var d=0;d<7;d++){var st=effStatus(emp.id,mon,d),base=hoursOfObj(st),mk=tipMark(emp.id,mon,d);if(mk==='falta'||mk==='faltaInj')base=0;h+=base;}
+  var h=0;for(var d=0;d<7;d++){var st=effStatus(emp.id,mon,d),base=hoursOfObj(st),mk=tipMark(emp.id,mon,d);if(st.st==='vac')base=0;if(mk==='falta'||mk==='faltaInj')base=0;h+=base;}
   h+=extraHoursOf(emp,mon); // extras totales (del calendario o del campo de nómina), igual que en nómina
   return Math.max(0,h-tipMenos(emp,mon));}
 function setSaludTip(mon,empId,on){var k=weekKey(mon);if(!tips[k])tips[k]={};if(on){if(!tips[k].salud)tips[k].salud={};if(!tips[k].salud[empId])tips[k].salud[empId]={aporte:0};}else if(tips[k].salud){delete tips[k].salud[empId];if(!Object.keys(tips[k].salud).length)delete tips[k].salud;}save();}
