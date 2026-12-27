@@ -2491,6 +2491,9 @@ function cellPrint(s){
   if(s.st==='cortado')return {t:'Cortado',c:'cortado'};
   if(s.st==='medio')return {t:medioLabel(s,false),c:'medio'};
   if(s.st==='extra')return {t:'Extra '+s.lbl,c:'xtra'};
+  if(s.st==='vac')return {t:'VACACIONES',c:'vac'};
+  if(s.st==='salud')return {t:'Solo propina',c:'salud'};
+  if(s.st==='pre'||s.st==='post')return {t:'—',c:'off'};
   if(s.st==='off')return {t:(s.moved||'—'),c:s.moved?'moved':'off'};
   return {t:'—',c:''};
 }
@@ -2851,6 +2854,9 @@ function statusImg(s){
   if(s.st==='custom')return {t:customLabel(s,true),bg:'#DCEBE7',fg:'#1E6B62'};
   if(s.st==='cortado')return {t:'Cortado',bg:'#FBE4BB',fg:'#6b4a12'};
   if(s.st==='extra')return {t:'Extra '+s.lbl,bg:'#E4F1EE',fg:'#186B62'};
+  if(s.st==='vac')return {t:'VACACIONES',bg:'#EFE7F6',fg:'#6D4C93'};
+  if(s.st==='salud')return {t:'Solo propina',bg:'#E4F1EE',fg:'#1E7D74'};
+  if(s.st==='pre'||s.st==='post')return {t:'—',bg:'#F2F0EA',fg:'#A9A399',it:true};
   if(s.st==='off')return s.moved?{t:s.moved,bg:'#FBF3F6',fg:'#A85B7C',it:true}:{t:'',bg:'#FCFCFB',fg:'#ccc'};
   return {t:'Trabaja',bg:'#F4F1EA',fg:'#6b6152'};
 }
