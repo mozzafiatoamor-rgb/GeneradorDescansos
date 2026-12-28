@@ -216,6 +216,15 @@ h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:-.01em}
 .statetag.pre,.statetag.post{background:#EDEBE5;color:var(--muted);font-style:italic}
 .statetag.salud{background:#D7ECE7;color:#1E6B62;font-weight:700}
 .statetag.vac{background:rgba(190,130,230,.18);color:#D7A6EE;font-weight:700}
+.hcell.halfopen{background:rgba(231,169,58,.2)!important;color:#E7C07A!important}
+.daypick button.halfday{background:rgba(231,169,58,.14);border-color:rgba(231,169,58,.4)}.daypick button.halfday .dd{color:#E7C07A}
+.closedbanner.halfb{background:rgba(231,169,58,.12);border-color:rgba(231,169,58,.4)}.closedbanner.halfb .ci,.closedbanner.halfb b{color:#E7C07A}
+.dsopts{display:flex;flex-direction:column;gap:9px}
+.dsopt{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 13px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink);width:100%}
+.dsopt.on{border-color:var(--accent);background:rgba(44,230,217,.1)}
+.dsopt .dsic{font-size:20px;width:26px;text-align:center;flex:none}
+.dsopt .dstx b{display:block;font-family:var(--disp);font-size:14px}
+.dsopt .dstx small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.3}
 .closetoggle{margin-left:auto;font-family:var(--disp);font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink)}
 .closetoggle:active{background:var(--surface-2)}
 .closetoggle.on{background:var(--muted);border-color:var(--muted);color:#fff}
@@ -1217,13 +1226,33 @@ function setStatus(empId,mon,dayIdx,obj){
   save();
 }
 function resetWeek(mon){delete weeks[weekKey(mon)];save();}
-function isClosed(mon,dayIdx){return !!closedDays[iso(addDays(mon,dayIdx))];}
-function toggleClosed(mon,dayIdx){var d=iso(addDays(mon,dayIdx));if(closedDays[d])delete closedDays[d];else closedDays[d]=true;save();}
+function isClosed(mon,dayIdx){var v=closedDays[iso(addDays(mon,dayIdx))];return v===true||v==='full';} // día completo cerrado
+function closedTurnoOnDay(mon,dayIdx){var v=closedDays[iso(addDays(mon,dayIdx))];return (v==='AM'||v==='PM')?v:null;} // medio día: turno que NO abre
+function dayCloseMode(mon,dayIdx){var v=closedDays[iso(addDays(mon,dayIdx))];if(v===true||v==='full')return 'full';if(v==='PM')return 'only-am';if(v==='AM')return 'only-pm';return 'open';}
+function setDayClose(mon,dayIdx,mode){var d=iso(addDays(mon,dayIdx));if(mode==='open')delete closedDays[d];else if(mode==='full')closedDays[d]='full';else if(mode==='only-am')closedDays[d]='PM';else if(mode==='only-pm')closedDays[d]='AM';save();}
+function toggleClosed(mon,dayIdx){var d=iso(addDays(mon,dayIdx));if(closedDays[d])delete closedDays[d];else closedDays[d]='full';save();}
+// Medio día: cierra el turno que no abre. La gente de ese turno queda 'closed' (sin pago ni propina); turno quebrado/medio se reduce a la parte abierta.
+function partialClose(s,emp,closedTurno){
+  if(!s||s.st==='rest'||s.st==='vac')return s;
+  var openT=closedTurno==='AM'?'PM':'AM';
+  if(s.custom){var tc=(hm2min(s.custom.s)<960)?'AM':'PM';return tc===closedTurno?{st:'closed'}:s;}
+  if(s.st==='work'){var tw=s.shift||(emp&&emp.shift)||'AM';return tw===closedTurno?{st:'closed'}:s;}
+  if(s.st==='cortado'){var o={st:'medio'};if(openT==='AM'){o.am=true;o.slots=['08-12'];}else{o.pm=true;o.slots=['16-20'];}if(s.area)o.area=s.area;if(s.task)o.task=s.task;return o;}
+  if(s.st==='medio'){
+    var slots=(s.slots&&s.slots.length)?s.slots.slice():[];
+    if(!slots.length){if(s.am)slots.push('08-12');if(s.pm)slots.push('16-20');}
+    slots=slots.filter(function(sl){return XSLOTS[sl]&&XSLOTS[sl].turno===openT;});
+    if(!slots.length)return {st:'closed'};
+    var o2={st:'medio',am:slots.some(function(sl){return XSLOTS[sl].turno==='AM';}),pm:slots.some(function(sl){return XSLOTS[sl].turno==='PM';}),slots:slots};
+    if(s.area)o2.area=s.area;if(s.task)o2.task=s.task;return o2;
+  }
+  return s;
+}
 function startedBy(empId,mon,dayIdx){var e=byId(empId);if(!e||!e.startDate)return true;return iso(addDays(mon,dayIdx))>=e.startDate;} // ¿ya entró ese día? (alta por día)
 function leftBy(empId,mon,dayIdx){var e=byId(empId);if(!e||!e.endDate)return false;return iso(addDays(mon,dayIdx))>e.endDate;} // ¿ya se fue? (baja por día; endDate = último día que trabaja)
 function saludTip(empId,mon){var k=weekKey(mon);return (tips[k]&&tips[k].salud&&tips[k].salud[empId])||null;} // ausente por salud: NO cuenta en nómina, pero SÍ en propina
 function normalWeekHours(emp){return Math.max(0,7-restDaysFor(emp))*8;} // semana normal completa (días laborales × 8h), como si hubiera trabajado
-function effStatus(empId,mon,dayIdx){if(isClosed(mon,dayIdx))return {st:'closed'};if(!startedBy(empId,mon,dayIdx))return {st:'pre'};if(leftBy(empId,mon,dayIdx))return {st:'post'};if(saludTip(empId,mon))return {st:'salud'};return getStatus(empId,mon,dayIdx);}
+function effStatus(empId,mon,dayIdx){if(isClosed(mon,dayIdx))return {st:'closed'};if(!startedBy(empId,mon,dayIdx))return {st:'pre'};if(leftBy(empId,mon,dayIdx))return {st:'post'};if(saludTip(empId,mon))return {st:'salud'};var s=getStatus(empId,mon,dayIdx);var ct=closedTurnoOnDay(mon,dayIdx);if(ct)return partialClose(s,byId(empId),ct);return s;}
 
 /* ---------- generator ---------- */
 function restDaysFor(emp){return emp.restDays||cfg.defRest||1;}
@@ -1461,8 +1490,9 @@ function renderSemana(){
     var grid=el('<div class="wgrid"></div>');
     grid.appendChild(el('<div class="hcell corner">Empleado</div>'));
     for(var d=0;d<7;d++){
-      var date=addDays(state.week,d),isToday=iso(date)===todayIso,cl=isClosed(state.week,d);
-      grid.appendChild(el('<div class="hcell'+(isToday?' today':'')+(cl?' closed':'')+'" data-dayhead="'+d+'">'+(cl?'⊘ ':'')+WD[d]+'<small>'+date.getDate()+'</small></div>'));
+      var date=addDays(state.week,d),isToday=iso(date)===todayIso,dm=dayCloseMode(state.week,d),cl=dm==='full';
+      var dic=dm==='full'?'⊘ ':dm==='only-am'?'◧ ':dm==='only-pm'?'◨ ':'';
+      grid.appendChild(el('<div class="hcell'+(isToday?' today':'')+(cl?' closed':'')+((dm==='only-am'||dm==='only-pm')?' halfopen':'')+'" data-dayhead="'+d+'">'+dic+WD[d]+'<small>'+date.getDate()+'</small></div>'));
     }
     AREA_ORDER.forEach(function(area){
       if(state.filters.areas.length&&state.filters.areas.indexOf(area)<0)return;
@@ -1498,9 +1528,8 @@ function renderSemana(){
   host.querySelectorAll('.hcell[data-dayhead]').forEach(function(h){
     h.style.cursor='pointer';
     h.addEventListener('click',function(){
-      var d=parseInt(h.getAttribute('data-dayhead'),10),date=addDays(state.week,d),nowClosed=isClosed(state.week,d);
-      var msg=nowClosed?'¿Reabrir '+WD_FULL[d]+' '+date.getDate()+'?':'¿Cerrar '+WD_FULL[d]+' '+date.getDate()+' por mantenimiento? Todos quedan en descanso.';
-      if(confirm(msg)){toggleClosed(state.week,d);renderCalendar();toast(nowClosed?'Día reabierto':'Día cerrado');}
+      var d=parseInt(h.getAttribute('data-dayhead'),10);
+      openDayStateSheet(d,function(){renderCalendar();});
     });
   });
 }
@@ -1514,23 +1543,29 @@ function renderDia(){
   for(var d=0;d<7;d++){
     var date=addDays(state.week,d);
     var w=validateDay(state.week,d).length>0;
-    var cl=isClosed(state.week,d);
-    var b=el('<button class="'+(d===state.dayIdx?'on':'')+(w?' haswarn':'')+(cl?' closedday':'')+'" data-day="'+d+'"><span class="dd">'+(cl?'⊘':date.getDate())+'</span><span class="dl">'+WD[d]+'</span><span class="dot"></span></button>');
+    var dmp=dayCloseMode(state.week,d),cl=dmp==='full';
+    var ddi=dmp==='full'?'⊘':dmp==='only-am'?'◧':dmp==='only-pm'?'◨':date.getDate();
+    var b=el('<button class="'+(d===state.dayIdx?'on':'')+(w?' haswarn':'')+(cl?' closedday':'')+((dmp==='only-am'||dmp==='only-pm')?' halfday':'')+'" data-day="'+d+'"><span class="dd">'+ddi+'</span><span class="dl">'+WD[d]+'</span><span class="dot"></span></button>');
     pick.appendChild(b);
   }
   host.appendChild(pick);
   pick.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){state.dayIdx=parseInt(b.getAttribute('data-day'),10);renderDia();});});
 
   var date=addDays(state.week,state.dayIdx);
-  var dayClosed=isClosed(state.week,state.dayIdx);
+  var dmode=dayCloseMode(state.week,state.dayIdx);
   var dh=el('<div class="dayhead"><span class="dn">'+WD_FULL[state.dayIdx]+' '+date.getDate()+' '+MONTHS[date.getMonth()]+'</span></div>');
-  var closeBtn=el('<button class="closetoggle'+(dayClosed?' on':'')+'">'+(dayClosed?'Reabrir día':'⊘ Cerrar día')+'</button>');
-  closeBtn.addEventListener('click',function(){toggleClosed(state.week,state.dayIdx);renderDia();renderWarnbar();toast(dayClosed?'Día reabierto':'Día cerrado por mantenimiento');});
+  var ctLbl=dmode==='full'?'⊘ Cerrado':dmode==='only-am'?'◧ Solo mañana':dmode==='only-pm'?'◨ Solo tarde':'Horario del día';
+  var closeBtn=el('<button class="closetoggle'+(dmode!=='open'?' on':'')+'">'+ctLbl+'</button>');
+  closeBtn.addEventListener('click',function(){openDayStateSheet(state.dayIdx,function(){renderDia();renderWarnbar();});});
   dh.appendChild(closeBtn);
   host.appendChild(dh);
 
-  if(dayClosed){
-    host.appendChild(el('<div class="closedbanner"><span class="ci">⊘</span><div><b>Cerrado por mantenimiento</b><div class="cs">Todos en descanso · sin avisos de cuadrilla</div></div></div>'));
+  if(dmode==='full'){
+    host.appendChild(el('<div class="closedbanner"><span class="ci">⊘</span><div><b>Cerrado todo el día</b><div class="cs">Todos en descanso · sin pago ni propina</div></div></div>'));
+  } else if(dmode==='only-am'||dmode==='only-pm'){
+    var opn=dmode==='only-am'?'solo la mañana (AM)':'solo la tarde (PM)';
+    var cls=dmode==='only-am'?'la tarde (PM)':'la mañana (AM)';
+    host.appendChild(el('<div class="closedbanner halfb"><span class="ci">'+(dmode==='only-am'?'◧':'◨')+'</span><div><b>Abre '+opn+'</b><div class="cs">Se cierra '+cls+': esa gente queda cerrada, sin pago ni propina</div></div></div>'));
   }
 
   var warns=validateDay(state.week,state.dayIdx);
@@ -1668,6 +1703,22 @@ function openSheet(html){openCtx=null;sc.innerHTML=html;scrim.classList.add('sho
 function closeSheet(){openCtx=null;scrim.classList.remove('show');sheet.classList.remove('show');}
 scrim.addEventListener('click',closeSheet);
 
+function openDayStateSheet(dayIdx,after){
+  var date=addDays(state.week,dayIdx),mode=dayCloseMode(state.week,dayIdx);
+  function opt(m,icon,title,sub){return '<button class="dsopt'+(mode===m?' on':'')+'" data-mode="'+m+'"><span class="dsic">'+icon+'</span><span class="dstx"><b>'+title+'</b><small>'+sub+'</small></span></button>';}
+  openSheet('<div class="shead"><div class="t">'+WD_FULL[dayIdx]+' '+date.getDate()+' '+MONTHS[date.getMonth()]+'</div><div class="s">¿Cómo abre este día?</div></div>'+
+    '<div class="sbody"><div class="dsopts">'+
+      opt('open','●','Abierto normal','Todos trabajan según su rol')+
+      opt('only-am','◧','Solo mañana','Se cierra la tarde (PM): esa gente queda cerrada, sin pago ni propina')+
+      opt('only-pm','◨','Solo tarde','Se cierra la mañana (AM): esa gente queda cerrada, sin pago ni propina')+
+      opt('full','⊘','Cerrado todo el día','Todos en descanso, sin pago ni propina')+
+    '</div></div>');
+  sc.querySelectorAll('.dsopt').forEach(function(b){b.addEventListener('click',function(){
+    var m=b.getAttribute('data-mode');setDayClose(state.week,dayIdx,m);closeSheet();
+    if(after)after();
+    toast({'open':'Día abierto','only-am':'Abre solo la mañana','only-pm':'Abre solo la tarde','full':'Día cerrado'}[m]);
+  });});
+}
 function openCellSheet(empId,dayIdx){
   var emp=employees.filter(function(e){return e.id===empId;})[0];if(!emp)return;
   if(isClosed(state.week,dayIdx)){toast('Día cerrado · reábrelo para editar');return;}
@@ -2893,14 +2944,14 @@ function drawWeekImage(cb){
     else{x.fillStyle='#fff';x.font='700 20px Arial';x.textBaseline='middle';x.fillText('Mozzafiato',pad+18,hy+36);}
     x.textBaseline='alphabetic';x.fillStyle='#3D2B1A';x.font='700 26px Arial';x.fillText(((cfg.biz||'').split('-')[0].trim())||'Rol semanal',pad+240,hy+34);
     x.fillStyle='#7A6040';x.font='500 16px Arial';x.fillText('Semana '+fmtRange(state.week),pad+240,hy+58);
-    var y=pad+96, days=[];for(var d=0;d<7;d++)days.push({wd:WD[d],dt:addDays(state.week,d).getDate(),cl:isClosed(state.week,d)});
+    var y=pad+96, days=[];for(var d=0;d<7;d++)days.push({wd:WD[d],dt:addDays(state.week,d).getDate(),cl:isClosed(state.week,d),dm:dayCloseMode(state.week,d)});
     blocks.forEach(function(B){
       x.fillStyle=B.turno==='AM'?'#F3E6D6':'#E2E6EE';rr(pad,y,W-pad*2,turnoH-8,12);x.fill();
       x.fillStyle=B.turno==='AM'?'#9A5B1A':'#3F4756';x.font='800 20px Arial';x.textBaseline='middle';
       x.fillText(B.turno==='AM'?'MAÑANA · 8:00–16:00':'TARDE · 16:00–24:00',pad+16,y+(turnoH-8)/2);
       y+=turnoH;
       x.font='700 15px Arial';x.textAlign='center';x.textBaseline='middle';
-      for(var dd=0;dd<7;dd++){var cx0=pad+nameW+dayW*dd+dayW/2;x.fillStyle=days[dd].cl?'#b7b2a6':'#5a5346';x.fillText((days[dd].cl?'⊘ ':'')+days[dd].wd+' '+days[dd].dt,cx0,y+dayHeadH/2);}
+      for(var dd=0;dd<7;dd++){var cx0=pad+nameW+dayW*dd+dayW/2;x.fillStyle=days[dd].dm==='full'?'#b7b2a6':(days[dd].dm!=='open'?'#b8912f':'#5a5346');x.fillText((days[dd].dm==='full'?'⊘ ':days[dd].dm==='only-am'?'◧ ':days[dd].dm==='only-pm'?'◨ ':'')+days[dd].wd+' '+days[dd].dt,cx0,y+dayHeadH/2);}
       x.textAlign='left';y+=dayHeadH;
       B.groups.forEach(function(g){
         x.fillStyle='#EFEDE7';rr(pad,y,W-pad*2,grpH-4,8);x.fill();
@@ -2967,13 +3018,13 @@ function drawNombresImage(cb){
   function rr(px,py,pw,ph,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+pw,py,px+pw,py+ph,r);x.arcTo(px+pw,py+ph,px,py+ph,r);x.arcTo(px,py+ph,px,py,r);x.arcTo(px,py,px+pw,py,r);x.closePath();}
   withLogo(function(){
     imgHeader(x,pad,W,rr,'Rol · quién trabaja');
-    var y=pad+96,days=[];for(var d=0;d<7;d++)days.push({wd:WD[d],dt:addDays(state.week,d).getDate(),cl:isClosed(state.week,d)});
+    var y=pad+96,days=[];for(var d=0;d<7;d++)days.push({wd:WD[d],dt:addDays(state.week,d).getDate(),cl:isClosed(state.week,d),dm:dayCloseMode(state.week,d)});
     data.forEach(function(T){
       x.fillStyle=T.turno==='AM'?'#F3E6D6':'#E2E6EE';rr(pad,y,W-pad*2,turnoH-8,12);x.fill();
       x.fillStyle=T.turno==='AM'?'#9A5B1A':'#3F4756';x.font='800 20px Arial';x.textBaseline='middle';
       x.fillText(T.turno==='AM'?'MAÑANA · 8:00–16:00':'TARDE · 16:00–24:00',pad+16,y+(turnoH-8)/2);y+=turnoH;
       x.font='700 15px Arial';x.textAlign='center';x.textBaseline='middle';
-      for(var dd=0;dd<7;dd++){var cx0=pad+nameW+dayW*dd+dayW/2;x.fillStyle=days[dd].cl?'#b7b2a6':'#5a5346';x.fillText((days[dd].cl?'⊘ ':'')+days[dd].wd+' '+days[dd].dt,cx0,y+dayHeadH/2);}
+      for(var dd=0;dd<7;dd++){var cx0=pad+nameW+dayW*dd+dayW/2;x.fillStyle=days[dd].dm==='full'?'#b7b2a6':(days[dd].dm!=='open'?'#b8912f':'#5a5346');x.fillText((days[dd].dm==='full'?'⊘ ':days[dd].dm==='only-am'?'◧ ':days[dd].dm==='only-pm'?'◨ ':'')+days[dd].wd+' '+days[dd].dt,cx0,y+dayHeadH/2);}
       x.textAlign='left';y+=dayHeadH;
       T.areas.forEach(function(G){
         var h=G._h;
